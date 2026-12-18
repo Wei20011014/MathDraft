@@ -1,0 +1,42 @@
+name: Build MathDraft desktop apps
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: mac
+            extension: dmg
+          - os: windows-latest
+            target: win
+            extension: exe
+    name: Build and launch (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --global pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm test
+      - run: pnpm desktop:${{ matrix.target }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MathDraft-${{ matrix.target }}
+          path: |
+            release/desktop/*.${{ matrix.extension }}
+            release/desktop/*.${{ matrix.extension }}.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 10
