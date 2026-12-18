@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<title>墨算命令候选测试</title>
+<h1>命令候选</h1>
+<p role="status">正在测试…</p>
+<ol id="results"></ol>
+<script type="module">
+  import { MathfieldElement } from 'mathlive'
+  import 'mathlive/fonts.css'
+  import '../src/editor/commandCandidates.css'
+  import { configureMathField } from '../src/editor/shortcutCommands.ts'
+  MathfieldElement.fontsDirectory = null
+  MathfieldElement.soundsDirectory = null
+  const field = new MathfieldElement()
+  configureMathField(field)
+  field.style.cssText = 'font-size: 24px; min-width: 290px;'
+  document.body.append(field)
+  const status = document.querySelector('[role=status]')
+  const wait = () => new Promise(resolve => setTimeout(resolve, 85))
+  const panel = () => document.querySelector('.md-candidates')
+  const check = (ok, label) => {
+    if (!ok) throw Error(label + ' · ' + field.mode + ' · ' + field.value)
+    const result = document.createElement('li')
+    result.textContent = label
+    document.querySelector('#results').append(result)
+  }
+  const key = name => field.dispatchEvent(new KeyboardEvent('keydown', { key: name, cancelable: true }))
+  const open = async (letters = '') => {
+    field.value = ''
+    field.focus()
+    field.executeCommand(['switchMode', 'latex', '', '\\'])
+    if (letters) field.executeCommand(['typedText', letters])
+    await wait()
+  }
+  try {
+    await wait()
+    await open()
+    check(panel()?.querySelectorAll('[data-command]').length === 9, '反斜杠显示常用项')
+    key('1')
+    check(field.value === '\\alpha', '数字选择常用项')
+    await open('l')
+    const candidates = panel().querySelectorAll('li')
+    check(candidates.length > 9 && candidates[0].offsetTop === candidates[3].offsetTop, '长列表横排')
+    check(candidates[2].dataset.command === '\\lambda' && candidates[2].dataset.digit === '3', 'λ 在第三项')
+    check(document.querySelectorAll('.md-candidates').length === 1, '只显示一个候选条')
+    field.dispatchEvent(new CompositionEvent('compositionstart'))
+    key('3')
+    check(field.mode === 'latex' && panel()?.style.visibility === 'hidden', '输入法选字时不拦截数字')
+    field.dispatchEvent(new CompositionEvent('compositionend'))
+    await wait()
+    const list = panel().querySelector('ul')
+    panel().lastElementChild.click()
+    await wait()
+    check(list.scrollLeft > 0 && !candidates[0].dataset.digit, '向后翻页，数字跟随重排')
+    const choice = list.querySelector('[data-digit="1"]')
+    check(choice && choice !== candidates[0], '翻页后重新分配数字 1')
+    panel().firstElementChild.click()
+    await wait()
+    key('3')
+    check(field.value === '\\lambda' && !panel(), '数字选择 λ')
+    await open('l')
+    key('ArrowRight')
+    key('Enter')
+    check(field.value === '\\ell', '方向键与回车选择 ℓ')
+    await open('in')
+    panel().querySelector('li[data-command]').click()
+    check(field.value === '\\in', '单击选择 ∈')
+    await open('s')
+    key('Escape')
+    check(!panel() && field.mode === 'math' && !field.value, 'Esc 取消后保持数学模式')
+    field.executeCommand(['typedText', 'in'])
+    await wait()
+    check(!panel() && field.value === 'in', '不带反斜杠时保留普通字母')
+    await open('fr')
+    key('1')
+    field.executeCommand(['typedText', 'a'])
+    field.executeCommand('moveToNextPlaceholder')
+    field.executeCommand(['typedText', 'b'])
+    check(field.value === '\\frac{a}{b}', '分子分母可以依次填写')
+    status.textContent = '通过'
+    await open('l')
+  } catch (e) {
+    status.textContent = '测试失败 · ' + e.message
+    throw e
+  }
+</script>
+</html>

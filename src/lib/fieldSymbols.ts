@@ -1,0 +1,58 @@
+import type { SymbolTemplate } from './symbols.ts'
+import { physics } from './physicsTemplate.ts'
+
+// D. Tong, Quantum Field Theory, chapters 1, 4, 6 — https://www.damtp.cam.ac.uk/user/tong/qft.htm
+// D. Tong, The Standard Model, chapter 1 — https://www.damtp.cam.ac.uk/user/tong/sm/standardmodel1.pdf
+// SU(N) conventions — https://www.thphys.uni-heidelberg.de/~plehn/pics/qcd_ws24.pdf
+export const fieldSymbols: SymbolTemplate[] = [
+  physics('qft-position', '四维坐标', 'field', String.raw`x^\mu`, '四矢量 时空坐标 四维位置 spacetime position four-vector'),
+  physics('qft-momentum', '四动量', 'field', String.raw`p^\mu`, '能动量 四维动量 逆变动量 four-momentum momentum'),
+  physics('qft-inner-product', '洛伦兹内积', 'field', String.raw`#?\cdot #?`, '四矢量点积 闵氏内积 洛伦兹标量 lorentz scalar product dot', String.raw`p\cdot x`),
+  physics('qft-metric', '闵氏度规', 'field', String.raw`\eta_{\mu\nu}`, '闵可夫斯基度规 协变度规 度规张量 minkowski metric eta'),
+  physics('qft-inverse-metric', '逆度规', 'field', String.raw`\eta^{\mu\nu}`, '闵氏逆度规 逆变度规 minkowski inverse metric eta'),
+  physics('qft-metric-signature', '度规号差（正负负负）', 'field', String.raw`\operatorname{diag}(1,-1,-1,-1)`, '闵可夫斯基度规 闵氏度规 +--- minkowski signature mostly minus'),
+  physics('qft-lower-index', '降指标', 'field', String.raw`\eta_{\mu\nu}#?^\nu`, '协变 降标 缩并 lowering index covariant', String.raw`\eta_{\mu\nu}p^\nu`),
+  physics('qft-raise-index', '升指标', 'field', String.raw`\eta^{\mu\nu}#?_\nu`, '逆变 升标 缩并 raising index contravariant', String.raw`\eta^{\mu\nu}p_\nu`),
+  physics('qft-lorentz-matrix', '洛伦兹变换矩阵', 'field', String.raw`\Lambda^\mu{}_\nu`, '洛仑兹变换 混合指标 lorentz transformation boost lambda'),
+  physics('qft-levi-civita', '四维全反对称张量', 'field', String.raw`\epsilon^{\mu\nu\rho\sigma}`, '列维奇维塔 莱维奇维塔 赝张量 levi-civita antisymmetric tensor epsilon'),
+  physics('qft-derivative', '四维偏导数（下指标）', 'field', String.raw`\partial_\mu`, '四维导数 四梯度 时空偏导 four-gradient partial derivative'),
+  physics('qft-raised-derivative', '四维偏导数（上指标）', 'field', String.raw`\partial^\mu`, '四维导数 四梯度 逆变偏导 four-gradient raised derivative'),
+  physics('qft-dalembertian', '达朗贝尔算符', 'field', String.raw`\Box`, "达朗贝尔算子 波动算符 四维拉普拉斯 □ d'Alembert dalembertian wave operator box"),
+  physics('qft-scalar-field', '标量场', 'field', String.raw`\phi(x)`, '实标量场 克莱因戈尔登 scalar field klein-gordon phi'),
+  physics('qft-conjugate-momentum', '共轭动量密度', 'field', String.raw`\pi(x)`, '正则动量 共轭动量场 canonical conjugate momentum pi'),
+  physics('qft-lagrangian', '拉格朗日密度', 'field', String.raw`\mathcal{L}`, '拉氏量 拉格朗日量 拉氏密度 lagrangian density'),
+  physics('qft-action', '作用量泛函', 'field', String.raw`S[#?]`, '场作用量 作用泛函 action functional', String.raw`S[\phi]`),
+  physics('qft-noether-current', '诺特流', 'field', String.raw`j^\mu(x)`, '诺特定理 守恒流 连续对称性 noether conserved current'),
+  physics('qft-stress-tensor', '能量动量张量', 'field', String.raw`T^{\mu\nu}`, '能动张量 应力能量张量 noether stress-energy energy momentum tensor'),
+
+  physics('qft-hamiltonian-density', '哈密顿密度', 'field', String.raw`\mathcal{H}(x)`, 'hamiltonian density 哈密顿量密度 哈密顿函数密度'),
+  physics('qft-dirac-spinor', '狄拉克旋量场', 'spinor', String.raw`\psi(x)`, '费米子场 四分量旋量 狄拉克场 dirac spinor fermion psi'),
+  physics('qft-dirac-adjoint', '狄拉克伴随', 'spinor', String.raw`\bar{\psi}`, '旋量伴随 狄拉克共轭 dirac adjoint conjugate psi bar'),
+  physics('qft-u-spinor', '粒子旋量', 'spinor', String.raw`u_{#?}(#?)`, '正频解 正能旋量 外线旋量 particle spinor u', String.raw`u_s(p)`),
+  physics('qft-v-spinor', '反粒子旋量', 'spinor', String.raw`v_{#?}(#?)`, '负频解 反费米子 外线旋量 antiparticle spinor v', String.raw`v_s(p)`),
+  physics('qft-ubar', '粒子伴随旋量', 'spinor', String.raw`\bar{u}_{#?}(#?)`, 'ubar u bar adjoint spinor 正能旋量 外线旋量', String.raw`\bar{u}_s(p)`),
+  physics('qft-vbar', '反粒子伴随旋量', 'spinor', String.raw`\bar{v}_{#?}(#?)`, 'vbar v bar adjoint spinor 反费米子 外线旋量', String.raw`\bar{v}_s(p)`),
+  physics('qft-gamma', 'γ 矩阵（上指标）', 'spinor', String.raw`\gamma^\mu`, '狄拉克矩阵 伽马矩阵 γ矩阵 gamma matrix dirac'),
+  physics('qft-gamma-lower', 'γ 矩阵（下指标）', 'spinor', String.raw`\gamma_\mu`, '狄拉克矩阵 伽马矩阵 γ矩阵 gamma matrix lower'),
+  physics('qft-gamma-five', '手征矩阵 γ⁵', 'spinor', String.raw`\gamma^5`, '手性 伽马五 γ5 gamma5 gamma five chirality'),
+  physics('qft-clifford', 'γ 矩阵反对易关系', 'spinor', String.raw`\{\gamma^\mu,\gamma^\nu\}=2\eta^{\mu\nu}I_4`, '克利福德代数 反对易子 狄拉克矩阵 clifford algebra gamma anticommutator'),
+  physics('qft-chiral-projectors', '手征投影算符', 'spinor', String.raw`P_\pm=\tfrac{1}{2}(1\pm\gamma^5)`, '手性投影 投影算子 左手 右手 chiral chirality projector'),
+  physics('qft-slash-p', '费曼斜杠动量', 'spinor', String.raw`\not p`, '狄拉克斜杠 动量缩并 费曼斜线记号 feynman slash pslash slashed \\slashed momentum'),
+  physics('qft-slash-derivative', '费曼斜杠导数', 'spinor', String.raw`\not\partial`, '狄拉克算符 四维导数 费曼斜线记号 feynman slash slashed \\slashed derivative dirac operator'),
+  physics('qft-spin-tensor', '狄拉克张量矩阵', 'spinor', String.raw`\sigma^{\mu\nu}`, '反对称张量 自旋矩阵 sigma dirac tensor'),
+  physics('qft-scalar-bilinear', '旋量标量双线性型', 'spinor', String.raw`\bar{\psi}\psi`, '标量双线性 质量项 scalar bilinear mass term'),
+  physics('qft-vector-current', '矢量流', 'spinor', String.raw`\bar{\psi}\gamma^\mu\psi`, '狄拉克流 矢量双线性 dirac vector current bilinear'),
+  physics('qft-axial-current', '轴矢量流', 'spinor', String.raw`\bar{\psi}\gamma^\mu\gamma^5\psi`, '轴流 赝矢量流 手征流 axial vector current bilinear'),
+
+  physics('qft-gauge-potential', '规范势', 'gauge', String.raw`A_\mu`, '四维势 电磁四势 规范场 规范联络 gauge potential connection qed'),
+  physics('qft-gauge-expansion', '规范场的生成元展开', 'gauge', String.raw`A_\mu^a T^a`, '李代数 非阿贝尔规范场 杨米尔斯 gauge field generators yang-mills'),
+  physics('qft-covariant-derivative', '协变导数', 'gauge', String.raw`D_\mu`, '规范协变导数 最小耦合 covariant derivative minimal coupling'),
+  physics('qft-field-strength', '场强张量', 'gauge', String.raw`F_{\mu\nu}`, '电磁张量 规范场强 电磁场张量 field strength tensor curvature'),
+  physics('qft-color-strength', '非阿贝尔场强分量', 'gauge', String.raw`F_{\mu\nu}^a`, '杨米尔斯场强 色场强 规范场强 yang-mills nonabelian field strength qcd'),
+  physics('qft-dual-strength', '对偶场强张量', 'gauge', String.raw`\widetilde{F}^{\mu\nu}`, '对偶电磁张量 比安基恒等式 hodge dual field strength bianchi'),
+  physics('qft-u-one', 'U(1) 规范群', 'gauge', String.raw`\mathrm{U}(1)`, '阿贝尔群 电磁规范群 相位变换 abelian unitary u1 qed'),
+  physics('qft-su-n', 'SU(N) 特殊幺正群', 'gauge', String.raw`\mathrm{SU}(#?)`, '特殊酉群 非阿贝尔规范群 su2 su3 su(2) su(3) special unitary sun', String.raw`\mathrm{SU}(N)`),
+  physics('qft-generator', '李代数生成元', 'gauge', String.raw`T^a`, '规范群生成元 厄米生成元 色生成元 lie algebra generator'),
+  physics('qft-structure-constants', '结构常数', 'gauge', String.raw`f^{abc}`, '李代数 反对称结构常数 lie algebra structure constants fabc'),
+  physics('qft-lie-bracket', '生成元对易关系', 'gauge', String.raw`[T^a,T^b]=i f^{abc}T^c`, '李括号 李代数 结构常数 lie algebra commutator generators'),
+]

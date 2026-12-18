@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<title>画板公式导出测试</title>
+<h1>画板公式导出测试</h1>
+<p role="status">正在排版…</p>
+<img alt="输出的公式标注" width="650" style="border: 1px solid #ddd">
+<script type="module">
+  import 'mathlive/fonts.css'
+  import { MathfieldElement } from 'mathlive'
+  import { setLanguage } from '../src/lib/i18n.ts'
+  setLanguage('zh', false)
+  import { normalizeMathLiveLatex } from '../src/lib/mathlive-latex'
+  import { unzlibSync, unzipSync } from 'fflate'
+  import { blankDrawing, exportDrawing } from '../src/lib/drawing'
+  import { DrawingMath } from '../src/lib/drawingMath'
+  import { DrawingText } from '../src/lib/drawingText'
+  import { drawingFormula } from '../src/lib/drawingFormula'
+  import { createNotebookPdf } from '../src/lib/exportPdf'
+  import { createLatexBundle } from '../src/lib/exportBundle'
+  import { createDraft } from '../src/lib/storage'
+  import { SYMBOL_TEMPLATES } from '../src/lib/symbols'
+  import { drawingFilename, parseLatexDocument, serializeDocument } from '../src/lib/latex'
+
+  const status = document.querySelector('[role=status]')
+  const math = new DrawingMath()
+  const labels = new DrawingText(math)
+  const check = (ok, label) => { if (!ok) throw Error(label) }
+  try {
+    await math.prepare()
+    const field = new MathfieldElement()
+    field.mathVirtualKeyboardPolicy = 'manual'
+    field.style.position = 'absolute'
+    field.style.left = '-10000px'
+    document.body.append(field)
+    const failures = []
+    for (const {id, preview, latex} of SYMBOL_TEMPLATES) {
+      try {
+        math.render(drawingFormula(preview), '#286653')
+        math.render(drawingFormula(latex.replaceAll('#?', 'x')), '#286653')
+        field.value = ''
+        field.insert(latex, { insertionMode: 'replaceSelection', selectionMode: 'placeholder' })
+        const inserted = normalizeMathLiveLatex(field.getValue('latex'))
+        check(inserted.length, '插入后为空')
+        // Keep TeX control words separate when replacing the placeholder.
+        // MathLive may serialize e.g. \nabla\placeholder{} with no space.
+        const filled = inserted.replace(/\\placeholder(?:\[[^\]]*\])?\{[^{}]*\}/g, '{x}')
+        math.render(drawingFormula(filled), '#286653')
+      } catch (error) {
+        failures.push(id + ' ' + error.message)
+      }
+    }
+    field.remove()
+    check(failures.length === 0, failures.join(' / '))
+    const drawing = blankDrawing()
+    const samples = [
+      ['设 $m>0$，哈密顿量为 $H=\\frac{p^2}{2m}+\\frac{1}{2}m\\omega^2q^2$。', '#376bb1'],
+      ['\\left\\langle n\\middle|\\hat H\\middle|n\\right\\rangle=\\hbar\\omega\\left(n+\\tfrac12\\right)', '#286653'],
+      ['当 $t\\in\\mathbb{R}$ 时，坐标与动量满足\n\\begin{align}q(t)&=A\\cos\\omega t\\nonumber\\\\p(t)&=-m\\omega A\\sin\\omega t\\end{align}', '#b55451'],
+    ]
+    for (const [i, [text, color]] of samples.entries()) {
+      // Include a legacy standalone label between the two mixed ones.
+      const content = i === 1 ? undefined : parseLatexDocument(text)
+      const {width, height} = content ? labels.render(content, color) : math.render(drawingFormula(text), color)
+      drawing.strokes.push({ tool: content ? 'text' : 'math', content, text: content ? serializeDocument(content) : text,
+        color, points: [{x: 100, y: 40 + i * 184}], width: 1, fontSize: 28, mathSize: {width, height} })
+    }
+    const asset = exportDrawing(drawing, '简谐振子', s => s.content
+      ? labels.render(s.content, s.color).canvas : math.render(drawingFormula(s.text), s.color).canvas)
+    const image = document.querySelector('img')
+    image.src = asset.dataUrl
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.naturalWidth
+    canvas.height = image.naturalHeight
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(image, 0, 0)
+    const {data} = ctx.getImageData(0, 0, canvas.width, canvas.height)
+    for (const [i, [, color]] of samples.entries()) {
+      const ink = parseInt(color.slice(1), 16)
+      const row = 4 * canvas.width
+      let found = 0
+      for (let p = (40 + 184 * i) * row; p < (220 + 184 * i) * row; p += 4) {
+        if ((data[p] << 16 | data[p+1] << 8 | data[p+2]) === ink) found++
+      }
+      check(found > 30, 'PNG 缺少第 ' + (i + 1) + ' 条公式')
+    }
+    const draft = createDraft('画板测试', {type: 'doc', content: [{type: 'drawingImage', attrs: asset}]})
+    const png = unzipSync(createLatexBundle(draft.content))[drawingFilename(asset.id)]
+    const binary = atob(asset.dataUrl.split(',')[1])
+    check(png.length === binary.length && png.every((n, i) => n === binary.charCodeAt(i)), 'LaTeX 图片不匹配')
+    const { bytes } = await createNotebookPdf(draft)
+    // Decode the embedded RGB XObject, comparing all pixels to the PNG.
+    const raw = new TextDecoder('latin1').decode(bytes)
+    const stream = /\/DeviceRGB[^>]*\/Length (\d+) >>\nstream\n/.exec(raw)
+    check(stream, 'PDF 缺少插图')
+    const start = stream.index + stream[0].length
+    const rgb = unzlibSync(bytes.slice(start, start + Number(stream[1])))
+    check(rgb.length === canvas.width * canvas.height * 3 && rgb.every((v, i) => v === data[i + Math.floor(i / 3)]),
+      'PDF 插图与 PNG 不匹配')
+    status.textContent = '通过 · ' + SYMBOL_TEMPLATES.length + ' 个模板 · 混排和旧版标注 · LaTeX 图片一致 · PDF 嵌入图片逐像素一致'
+  } catch (e) {
+    status.textContent = '测试失败 · ' + e.message
+    throw e
+  } finally { labels.dispose(); math.dispose() }
+</script>
+</html>

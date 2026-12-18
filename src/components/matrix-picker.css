@@ -1,0 +1,29 @@
+.modal.matrix-picker {
+  margin: auto; width: min(358px, 100vw - 24px); padding: 21px 24px; color: #355442;
+  overscroll-behavior: contain; font-size: 13px;
+}
+.matrix-picker::backdrop { background: #193b2e38; }
+.matrix-picker .modal-header h2 { font-size: 17px; overflow-wrap: anywhere; }
+.matrix-caption, .matrix-dimensions, .matrix-dimensions label { display: flex; align-items: center; justify-content: space-between; }
+.matrix-caption { margin: 15px 0 9px; color: #68796e; font-size: 12px; }
+.matrix-caption strong { color: #286649; font-size: 14px; font-variant-numeric: tabular-nums; }
+.matrix-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; touch-action: manipulation; }
+.matrix-grid button {
+  aspect-ratio: 1; background: #f5f8f6; padding: 0; border: 1px solid #d6e0d9;
+  border-radius: 3px; transition: none; font-size: 12px;
+}
+.matrix-grid button.marked { background: #cbe8d9; border-color: #83b69a; }
+.matrix-grid button:hover { border-color: #286649; background: #286649; color: white; }
+.matrix-dimensions { margin-top: 18px; gap: 12px; }
+.matrix-dimensions label { gap: 9px; flex: 1; min-width: 0; white-space: nowrap; }
+.matrix-dimensions input { color: inherit; background: #fff; padding: 6px 8px; border-radius: 5px; border: 1px solid #d4dfd8; width: 100%; min-width: 0; }
+.matrix-dimensions input:disabled { background: #f3f6f4; color: #798c80; }
+.matrix-dimensions input:focus { border-color: #60967c; box-shadow: 0 0 0 2px #deede5; }
+.matrix-picker p { color: #6b7b71; font-size: 12px; margin: 11px 0; }
+.matrix-picker p[role=alert] { color: #a44130; }
+.matrix-picker .modal-actions { margin-top: 18px; flex-wrap: wrap; }
+@media (max-width: 370px) {
+  .matrix-dimensions label { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .matrix-caption { gap: 8px; }
+  .matrix-caption strong { white-space: nowrap; }
+}

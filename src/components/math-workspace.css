@@ -1,0 +1,66 @@
+.sidebar > :not(.draft-list) { flex-shrink: 0; }
+.sidebar .draft-list { flex: 1; min-height: 0; }
+.paper-scroller { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: white; }
+.paper { width: 100%; max-width: 960px; min-height: 100%; margin: 0 auto; padding: 28px clamp(22px, 5.2cqw, 56px) 90px; }
+.document-heading { display: flex; align-items: center; gap: 16px; }
+.document-meta { flex: none; display: flex; align-items: center; gap: 7px; color: #788a7e; font-size: 11px; }
+.document-meta .category-pill { font-size: 11px; letter-spacing: 0; padding: 3px 7px; }
+.paper-rule { height: 1px; background: #e9eee9; margin: 14px 0 24px; }
+.paper .math-node-align math-field { font-size: 21px; }
+.paper .math-node-align:is(.math-node-selected, .math-node-focused) { background: #f8fbf9; border-color: #b6d2c3; box-shadow: none; }
+.paper .math-node-kind { background: #f8fbf9; color: #668676; }
+.paper:has(.math-guide) :is(.math-editor-surface, .document-editor) { min-height: 0; }
+.math-guide { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px 18px; color: #728579; font-size: 12px; }
+.math-guide kbd { border: 1px solid #e0e8e1; background: #fafbf9; border-radius: 4px; padding: 2px 5px; font: 11px var(--code); color: #4a665a; }
+.toolbar-button, .view-switch button { color: #567063; }
+.insert-menu .dropdown-menu button { font-size: 12px; }
+.insert-menu code { margin-left: auto; color: #788c80; font: 11px var(--code); }
+.insert-menu [aria-expanded=true], .favorites-trigger:hover { color: var(--green); background: var(--green-soft); }
+.insert-menu .dropdown-menu { max-height: calc(100dvh - 128px); overflow-y: auto; }
+
+.favorites-trigger {
+  display: flex; align-items: center; justify-content: center; gap: 6px; height: 32px; border-radius: 5px;
+  padding: 0 9px; font-size: 12px; color: var(--green); white-space: nowrap;
+}
+
+.favorite-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.favorite-panel .source-panel-heading small { font-size: 12px; color: #718577; }
+.favorite-panel .symbol-grid { flex: 1; min-height: 0; max-height: none; display: block; padding: 0 15px; }
+.favorite-panel .symbol-empty { color: #688477; min-height: 55%; }
+.favorite-panel .symbol-empty strong { font-size: 14px; color: #365747; }
+.favorite-panel .symbol-empty p { font-size: 12px; color: #65796b; }
+.favorite-search { flex: none; margin: 4px 16px 12px; font-size: 12px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 6px; background: #fafbfa; }
+.favorite-panel > .secondary-button { margin: 16px; flex: none; }
+.favorite-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 8px 0 20px; }
+.favorite-group h3 { grid-column: 1 / -1; margin: 0 0 3px; font-size: 12px; font-weight: 500; color: #718577; }
+.favorite-group button {
+  display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 4px 6px 9px;
+  border-radius: 7px; border: 1px solid var(--line); font-size: 11px; color: #59725f;
+}
+.favorite-group button:hover { border-color: #bfd5c4; background: #f6faf7; }
+.favorite-group button > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.source-tabs button { font-size: 12px; color: #627568; }
+.source-caption, .formula-kind-control, .formula-kind-control select { font-size: 11px; color: #64796a; }
+
+@container (max-width: 590px) {
+  .editor-toolbar { padding-inline: 9px; gap: 1px; }
+  .editor-toolbar .draw-trigger { display: none; }
+  .editor-toolbar .text-trigger svg { display: none; }
+  .document-heading { align-items: flex-start; flex-direction: column; gap: 6px; }
+  .paper { padding-top: 18px; }
+  .document-title { font-size: 21px; }
+  .document-meta { flex-wrap: wrap; }
+}
+@container (max-width: 435px) {
+  .editor-toolbar .insert-menu .toolbar-button > svg:last-child, .math-guide > span:first-child { display: none; }
+  .math-guide { font-size: 11px; gap: 10px; }
+  .paper { padding-inline: 20px; }
+  .paper .math-node-align { padding-inline: 10px; }
+  .paper .math-node-align math-field { font-size: 19px; }
+  .insert-menu .dropdown-menu { right: -25px; }
+}
+@container (max-width: 360px) {
+  .editor-toolbar .insert-menu .toolbar-button > svg { display: none; }
+  .editor-toolbar .view-switch { margin-right: 1px; }
+  .insert-menu .dropdown-menu { right: -52px; }
+}

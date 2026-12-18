@@ -1,0 +1,263 @@
+\section{The free scalar field}
+
+\subsection{Varying the action of a real scalar field}
+
+We use natural units $\hbar=c=1$ and the metric $\eta_{\mu\nu}=\operatorname{diag}(1,-1,-1,-1)$. Let $\phi(x)\in\mathbb{R}$ and write $\Box=\partial_\mu\partial^\mu$. How does a localized disturbance propagate?
+
+\begin{align}
+\mathcal{L}_0 &= \tfrac{1}{2}\partial_\mu\phi\,\partial^\mu\phi-\tfrac{1}{2}m^2\phi^2 \nonumber \\
+S_0[\phi] &= \int \mathrm{d}^4x\,\mathcal{L}_0
+\end{align}
+
+Replace the field by $\phi+\epsilon f$, where $f$ has compact support. The boundary term vanishes when we integrate by parts, leaving
+
+\begin{align}
+\left.\frac{\mathrm{d}S_0[\phi+\epsilon f]}{\mathrm{d}\epsilon}\right|_{\epsilon=0} &= \int \mathrm{d}^4x\,(\partial_\mu\phi\,\partial^\mu f-m^2\phi f) \nonumber \\
+&= -\int \mathrm{d}^4x\,f(\Box+m^2)\phi .
+\end{align}
+
+Since $f$ is arbitrary, stationarity of the action gives the Klein--Gordon equation. Substituting the plane wave $\phi_p(x)=e^{-ip\cdot x}$ and choosing the positive-energy branch gives
+
+\begin{align}
+(\Box+m^2)\phi_p &= (m^2-p^2)\phi_p=0 \nonumber \\
+p^2 &= (p^0)^2-\mathbf{p}^2=m^2 \nonumber \\
+E_{\mathbf{p}} &= \sqrt{\mathbf{p}^2+m^2} .
+\end{align}
+
+\subsection{Quantization and one-particle states}
+
+Set $\pi=\dot\phi$ and take the Legendre transform of the Lagrangian density. The spatial gradient term enters the Hamiltonian density with a positive sign.
+
+\begin{align}
+\mathcal{H}_0 &= \pi\dot\phi-\mathcal{L}_0 \nonumber \\
+&= \tfrac{1}{2}\bigl[\pi^2+(\nabla\phi)^2+m^2\phi^2\bigr] .
+\end{align}
+
+Write $\mathrm{d}\Pi_p=\mathrm{d}^3\mathbf{p}/[(2\pi)^3 2E_{\mathbf{p}}]$. With covariantly normalized states, we can decompose the real field into its positive- and negative-frequency parts.
+
+\begin{align}
+\phi^{(+)}(x) &= \int \mathrm{d}\Pi_p\,a_{\mathbf{p}}e^{-ip\cdot x} \nonumber \\
+\phi^{(-)}(x) &= \bigl(\phi^{(+)}(x)\bigr)^\dagger \nonumber \\
+\hat\phi(x) &= \phi^{(+)}(x)+\phi^{(-)}(x) .
+\end{align}
+
+Only cross terms involving a creation operator and an annihilation operator contribute to the equal-time commutator. Set $\mathbf{r}=\mathbf{x}-\mathbf{y}$ and change the integration variable in one term to $-\mathbf{p}$.
+
+\begin{align}
+\left[a_{\mathbf{p}},a_{\mathbf{q}}^\dagger\right] &= (2\pi)^3 2E_{\mathbf{p}}\,\delta^{(3)}(\mathbf{p}-\mathbf{q}) \nonumber \\
+\left[\hat\phi(t,\mathbf{x}),\hat\pi(t,\mathbf{y})\right] &= i\int\frac{\mathrm{d}^3\mathbf{p}}{(2\pi)^3}e^{i\mathbf{p}\cdot\mathbf{r}} \nonumber \\
+&= i\delta^{(3)}(\mathbf{r}) .
+\end{align}
+
+The vacuum satisfies $a_{\mathbf{p}}|0\rangle=0$. Inserting a resolution of the identity on the one-particle subspace gives the vacuum-to-one-particle matrix element of the field.
+
+\begin{align}
+|\mathbf{p}\rangle &= a_{\mathbf{p}}^\dagger|0\rangle \nonumber \\
+\hat P_1 &= \int\mathrm{d}\Pi_p\,|\mathbf{p}\rangle\!\langle\mathbf{p}| \nonumber \\
+\left\langle 0\middle|\hat\phi(x)\middle|\mathbf{p}\right\rangle &= \int\mathrm{d}\Pi_q\,e^{-iq\cdot x}\langle\mathbf{q}|\mathbf{p}\rangle \nonumber \\
+&= e^{-ip\cdot x} .
+\end{align}
+
+\subsection{From time ordering to the Feynman propagator}
+
+Let $z=x-y$ and write $D^+(z)=\langle 0|\hat\phi(x)\hat\phi(y)|0\rangle$. Inserting $\hat P_1$ between the fields and using the matrix element from the previous section leaves a single momentum integral.
+
+\begin{align}
+D^+(z) &= \int\mathrm{d}\Pi_p\, e^{-ip\cdot z} \nonumber \\
+D_F(z) &= \langle 0|\mathrm{T}\{\hat\phi(x)\hat\phi(y)\}|0\rangle \nonumber \\
+&= \begin{cases} D^+(z), & z^0>0 \\ D^+(-z), & z^0<0 .\end{cases}
+\end{align}
+
+For $z^0>0$, close the contour in the lower half-plane to enclose the positive-energy pole. For $z^0<0$, close it in the upper half-plane to enclose the negative-energy pole. Writing $E=E_{\mathbf{p}}$, we can combine both cases.
+
+\begin{align}
+I(t) &= \lim_{\varepsilon\to0^+}\int_{-\infty}^{\infty}\frac{\mathrm{d}\omega}{2\pi}\frac{i e^{-i\omega t}}{\omega^2-E^2+i\varepsilon} \nonumber \\
+&= \frac{e^{-iE|t|}}{2E} \nonumber \\
+D_F(z) &= \int\frac{\mathrm{d}^4p}{(2\pi)^4}\frac{i e^{-ip\cdot z}}{p^2-m^2+i0} .
+\end{align}
+
+Acting on the Fourier kernel with the Klein--Gordon operator cancels the denominator. Our definition of the propagator includes the factor of $i$ in the numerator.
+
+\begin{align}
+(\Box_z+m^2)D_F(z) &= -i\int\frac{\mathrm{d}^4p}{(2\pi)^4}e^{-ip\cdot z} \nonumber \\
+&= -i\delta^{(4)}(z) .
+\end{align}
+
+\section{Interactions and scattering}
+
+\subsection{The generating functional and Wick contractions}
+
+Consider a Euclidean Gaussian integral. If $K=K^{\mathsf T}>0$ has eigenvalues $\kappa_j$, an orthogonal change of basis diagonalizes the quadratic form and reduces the integral to a product of $N$ one-dimensional integrals.
+
+\begin{align}
+\int_{\mathbb{R}^N}\!\mathrm{d}^Nu\,e^{-u^{\mathsf T}Ku/2} &= \prod_{j=1}^N\sqrt{\frac{2\pi}{\kappa_j}} \nonumber \\
+&= \frac{(2\pi)^{N/2}}{\sqrt{\det K}} .
+\end{align}
+
+Returning to Minkowski spacetime, we complete the square with vacuum boundary conditions. We write $JD_FJ$ for the integral over both spacetime points. The determinants cancel when we impose the normalization $Z_0[0]=1$.
+
+\begin{align}
+Z_0[J] &= \frac{\int\mathcal{D}\phi\,e^{iS_0+i\int J\phi}}{\int\mathcal{D}\phi\,e^{iS_0}} \nonumber \\
+&= \exp\!\left(-\tfrac{1}{2}JD_FJ\right) \nonumber \\
+\frac{\delta Z_0}{\delta J(x)} &= -\int\mathrm{d}^4y\,D_F(x-y)J(y)Z_0[J] .
+\end{align}
+
+Each field insertion corresponds to one application of $\delta_j=\frac{1}{i}\frac{\delta}{\delta J(x_j)}$. When we set $J=0$, only terms in which all fields are paired survive. Writing $D_{ij}=D_F(x_i-x_j)$, we obtain
+
+\begin{align}
+G_2(1,2) &= \left.\delta_1\delta_2 Z_0[J]\right|_{J=0}=D_{12} \nonumber \\
+G_4(1,2,3,4) &= \left.\prod_{j=1}^4\delta_j Z_0[J]\right|_{J=0} \nonumber \\
+&= D_{12}D_{34}+D_{13}D_{24}+D_{14}D_{23} .
+\end{align}
+
+\subsection{The four-point vertex and tree-level scattering}
+
+Add the interaction $\mathcal{L}_{\mathrm{int}}=-\lambda\phi^4/4!$. In the connected diagram at first order, each external line attaches to a different leg of the vertex. The $4!$ possible contractions cancel the factorial in the interaction.
+
+\begin{align}
+G_{4,\mathrm{c}}^{(1)} &= \frac{-i\lambda}{4!}\,4!\int\mathrm{d}^4z\prod_{j=1}^4 D_F(x_j-z) \nonumber \\
+&= -i\lambda\int\mathrm{d}^4z\prod_{j=1}^4 D_F(x_j-z) .
+\end{align}
+
+Amputating the external legs and factoring out the momentum-conserving $\delta$ function gives $i\mathcal{M}=-i\lambda+\mathcal{O}(\lambda^2)$. In the center-of-mass frame, we integrate over the full solid angle and divide by $2!$ to avoid double counting the two identical final-state particles.
+
+\begin{align}
+\sigma_{\mathrm{tree}} &= \frac{1}{2!}\int\mathrm{d}\Omega\,\frac{|\mathcal{M}_{\mathrm{tree}}|^2}{64\pi^2s} \nonumber \\
+&= \frac{\lambda^2}{32\pi s},\qquad s=(p_1+p_2)^2>4m^2 .
+\end{align}
+
+\section{Spinors and gauge fields}
+
+\subsection{Spinors and the Clifford algebra}
+
+Take $\epsilon_{123}=+1$. In the product of two Pauli matrices, the symmetric term proportional to the identity determines the anticommutator. The antisymmetric term containing $i$ determines the commutator.
+
+\begin{align}
+\sigma^1 &= \begin{pmatrix}0&1\\1&0\end{pmatrix},\quad \sigma^2=\begin{pmatrix}0&-i\\i&0\end{pmatrix} \nonumber \\
+\sigma^3 &= \begin{pmatrix}1&0\\0&-1\end{pmatrix} \nonumber \\
+\sigma^i\sigma^j &= \delta^{ij}I_2+i\sum_{k=1}^3\epsilon_{ijk}\sigma^k .
+\end{align}
+
+In the Dirac representation, the gamma matrices are tensor products. To verify the Clifford algebra, use $\sigma^3\sigma^2=-\sigma^2\sigma^3$ for the mixed anticommutators and $(i\sigma^2)^2=-I_2$ for the spatial ones.
+
+\begin{align}
+\gamma^0 &= \sigma^3\otimes I_2,\qquad \gamma^k=i\sigma^2\otimes\sigma^k \nonumber \\
+\left\{\gamma^\mu,\gamma^\nu\right\} &= 2\eta^{\mu\nu}I_4 \nonumber \\
+\gamma^5 &= i\gamma^0\gamma^1\gamma^2\gamma^3 .
+\end{align}
+
+Define $\not p=\gamma^\mu p_\mu$. Since $p_\mu p_\nu$ is symmetric, its contraction with the antisymmetric part of the gamma matrix product vanishes. This lets us rationalize the inverse Dirac operator.
+
+\begin{align}
+(\not p)^2 &= \tfrac{1}{2}p_\mu p_\nu\{\gamma^\mu,\gamma^\nu\}=p^2 I_4 \nonumber \\
+(\not p-m)(\not p+m) &= (p^2-m^2)I_4 \nonumber \\
+S_F(p) &= \frac{i(\not p+m)}{p^2-m^2+i0} .
+\end{align}
+
+Define $\bar u=u^\dagger\gamma^0$ and choose the normalization $\bar u_s u_r=2m\delta_{sr}$. The mass-shell condition $p^2=m^2$ makes the positive-energy projector idempotent. We assume $m>0$ and $p^0>0$.
+
+\begin{align}
+\Lambda_+(p) &= \frac{1}{2m}\sum_{s=1}^2 u_s(p)\bar u_s(p)=\frac{\not p+m}{2m} \nonumber \\
+\Lambda_+^2 &= \frac{p^2+2m\not p+m^2}{4m^2}=\Lambda_+ \nonumber \\
+\operatorname{Tr}\Lambda_+ &= \frac{1}{2m}\operatorname{Tr}(\not p+m)=2 .
+\end{align}
+
+\subsection{Current conservation and longitudinal polarization}
+
+Take $D_\mu=\partial_\mu+ieA_\mu$ and $\psi'=e^{-ie\alpha}\psi$. Differentiating the exponential produces a term that exactly cancels the extra term from the gauge transformation of the potential.
+
+\begin{align}
+A'_\mu &= A_\mu+\partial_\mu\alpha \nonumber \\
+D'_\mu\psi' &= e^{-ie\alpha}(D_\mu\psi-ie\partial_\mu\alpha\,\psi+ie\partial_\mu\alpha\,\psi) \nonumber \\
+&= e^{-ie\alpha}D_\mu\psi .
+\end{align}
+
+For on-shell external fermions of equal mass, let $q=p'-p$ and define $J^\mu=\bar u(p')\gamma^\mu u(p)$. Applying the Dirac equation to the spinors on the left and right gives
+
+\begin{align}
+q_\mu J^\mu &= \bar u(p')(\not p'-\not p)u(p) \nonumber \\
+&= (m-m)\bar u(p')u(p)=0 \nonumber \\
+(\varepsilon_\mu+\xi q_\mu)J^\mu &= \varepsilon_\mu J^\mu .
+\end{align}
+
+\subsection{Non-Abelian field strength and magnetic flux}
+
+For an $SU(N)$ gauge field $A_\mu=A_\mu^a T^a$, adopt the convention $D_\mu=\partial_\mu-igA_\mu$. Expand the commutator of two covariant derivatives acting on an arbitrary test field. The cross terms with one derivative of the test field cancel.
+
+\begin{align}
+\left[T^a,T^b\right] &= i f^{abc}T^c \nonumber \\
+\left[D_\mu,D_\nu\right]\psi &= -ig(\partial_\mu A_\nu-\partial_\nu A_\mu)\psi-g^2[A_\mu,A_\nu]\psi \nonumber \\
+&= -ig F_{\mu\nu}\psi .
+\end{align}
+
+It follows that $F_{\mu\nu}=-F_{\nu\mu}$. With $\epsilon^{0123}=+1$, the dual field strength lets us express the Jacobi identity as the Bianchi identity. Here the covariant derivative acts in the adjoint representation.
+
+\begin{align}
+F_{\mu\nu}^a &= \partial_\mu A_\nu^a-\partial_\nu A_\mu^a+gf^{abc}A_\mu^b A_\nu^c \nonumber \\
+\widetilde F^{\mu\nu} &= \tfrac{1}{2}\epsilon^{\mu\nu\rho\sigma}F_{\rho\sigma} \nonumber \\
+D_\mu\widetilde F^{\mu\nu} &= \partial_\mu\widetilde F^{\mu\nu}-ig[A_\mu,\widetilde F^{\mu\nu}]=0 .
+\end{align}
+
+As a check, take the static Abelian limit. The magnetic field $\mathbf{B}=\nabla\times\mathbf{A}$ satisfies $\nabla\cdot\mathbf{B}=0$. If the vector potential is smooth over the surface, Stokes' theorem equates the magnetic flux to the circulation of the potential around the boundary.
+
+\begin{align}
+\Phi_B &= \iint_{\Sigma}\mathbf{B}\cdot\mathrm{d}\mathbf{S} \nonumber \\
+&= \oint_{\partial\Sigma}\mathbf{A}\cdot\mathrm{d}\boldsymbol{\ell} .
+\end{align}
+
+\section{Thermal field theory and loop integrals}
+
+\subsection{Thermal equilibrium and occupation numbers}
+
+Set $k_{\mathrm B}=1$ and let $\beta=1/T$. In the Fock space of a free field, distinct momentum modes are independent. For a single bosonic mode of frequency $\omega>0$, the number operator is $\hat N=a^\dagger a$. Subtracting the vacuum energy gives $\hat H=\omega\hat N$.
+
+\begin{align}
+\hat\rho &= Z^{-1}e^{-\beta\hat H},\qquad \operatorname{Tr}\hat\rho=1 \nonumber \\
+Z &= \sum_{n=0}^{\infty}\left\langle n\middle|e^{-\beta\hat H}\middle|n\right\rangle \nonumber \\
+&= \sum_{n=0}^{\infty} e^{-n\beta\omega}=\frac{1}{1-e^{-\beta\omega}} .
+\end{align}
+
+Differentiating $\ln Z$ with respect to the inverse temperature brings down a factor of minus the energy. For a fermionic mode, $\{b^\dagger,b^\dagger\}=0$ restricts the occupation number to $n\in\{0,1\}$. This restriction accounts for the difference between the two distributions.
+
+\begin{align}
+\langle\hat N\rangle_{\mathrm B} &= -\frac{1}{\omega}\frac{\partial\ln Z}{\partial\beta}=\frac{1}{e^{\beta\omega}-1} \nonumber \\
+Z_{\mathrm F} &= 1+e^{-\beta\omega} \nonumber \\
+\langle\hat N\rangle_{\mathrm F} &= -\frac{1}{\omega}\frac{\partial\ln Z_{\mathrm F}}{\partial\beta}=\frac{1}{e^{\beta\omega}+1} .
+\end{align}
+
+For one massless real scalar degree of freedom, set $x=|\mathbf{k}|/T$. Expand the Bose distribution as a sum of exponentials. Since every term is nonnegative, we can integrate term by term.
+
+\begin{align}
+\rho_{\mathrm{th}} &= \frac{T^4}{2\pi^2}\int_0^\infty\frac{x^3\,\mathrm{d}x}{e^x-1} \nonumber \\
+&= \frac{T^4}{2\pi^2}\sum_{r=1}^\infty\frac{\Gamma(4)}{r^4} \nonumber \\
+&= \frac{3\zeta(4)}{\pi^2}T^4=\frac{\pi^2}{30}T^4 .
+\end{align}
+
+Photons have two transverse polarizations, so $\rho_\gamma=2\rho_{\mathrm{th}}$. Both energy densities scale as $T^4$, with the photon energy density twice that of the real scalar field.
+
+\subsection{The ultraviolet pole of a one-loop integral}
+
+At one loop, the four-point scattering amplitude contains a product of two propagators. Set the external momenta to zero, rotate to Euclidean space, and take $M>0$ to avoid an infrared divergence. In $d=4-2\varepsilon$ dimensions, introduce a mass scale $\mu$ to make the integral dimensionless.
+
+\begin{align}
+I_d(M) &= \mu^{2\varepsilon}\int\frac{\mathrm{d}^dk}{(2\pi)^d}\frac{1}{(k^2+M^2)^2} \nonumber \\
+\frac{1}{A^2} &= \int_0^\infty\mathrm{d}\tau\,\tau e^{-\tau A},\qquad A>0 .
+\end{align}
+
+Insert the Schwinger parameter representation and evaluate the Gaussian integral first. The remaining integral converges for $0<\varepsilon<1$. The substitution $u=M^2\tau$ puts it in the standard form of the gamma function.
+
+\begin{align}
+\int\frac{\mathrm{d}^dk}{(2\pi)^d}e^{-\tau k^2} &= (4\pi\tau)^{-d/2} \nonumber \\
+I_d(M) &= \frac{\mu^{2\varepsilon}}{(4\pi)^{d/2}}\int_0^\infty\!\mathrm{d}\tau\,\tau^{1-d/2}e^{-M^2\tau} \nonumber \\
+&= \frac{\Gamma(\varepsilon)}{(4\pi)^2}\left(\frac{4\pi\mu^2}{M^2}\right)^{\varepsilon} .
+\end{align}
+
+Expand using $\Gamma(\varepsilon)=1/\varepsilon-\gamma_{\mathrm E}+\mathcal{O}(\varepsilon)$ and define $\bar\mu^2=4\pi e^{-\gamma_{\mathrm E}}\mu^2$. After modified minimal subtraction, only the logarithm remains.
+
+\begin{align}
+I_d(M) &= \frac{1}{16\pi^2}\left[\frac{1}{\varepsilon}+\ln\frac{\bar\mu^2}{M^2}+\mathcal{O}(\varepsilon)\right] \nonumber \\
+I_{\mathrm{fin}} &= \lim_{\varepsilon\to0}\left(I_d-\frac{1}{16\pi^2\varepsilon}\right) \nonumber \\
+&= \boxed{\frac{1}{16\pi^2}\ln\frac{\bar\mu^2}{M^2}} .
+\end{align}
+
+Choosing $\bar\mu$ equal to $M$ makes the finite part vanish. We have subtracted the pole of a single scalar integral. The full amplitude also requires the contributions of all scattering channels with their respective symmetry factors.

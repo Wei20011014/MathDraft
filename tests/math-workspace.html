@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<title>墨算工作区交互测试</title>
+<div id="root"></div>
+<output style="position:fixed;bottom:165px;left:15px;z-index:3000;padding:8px;background:white;color:#193e26;pointer-events:none">测试中…</output>
+<script type="module">
+  import React from 'react'
+  import { createRoot } from 'react-dom/client'
+  import { MathfieldElement } from 'mathlive'
+  import 'mathlive/fonts.css'
+  import App from '../src/App.tsx'
+  import { setLanguage } from '../src/lib/i18n.ts'
+  import { parseMatrix } from '../src/lib/matrixLatex.ts'
+  setLanguage('zh', false)
+  import { browserStorage } from '../src/lib/browserStorage.ts'
+  import { DOCK_GROUPS } from '../src/lib/dockCatalog.ts'
+  import '../src/styles.css'
+  import '../src/components/math-workspace.css'
+
+  // Exercise the real editor, including Strict Mode, without touching saved drafts.
+  const memory = new Map()
+  browserStorage.getItem = key => memory.get(key) ?? null
+  browserStorage.setItem = (key, value) => memory.set(key, value)
+  browserStorage.removeItem = key => memory.delete(key)
+  MathfieldElement.fontsDirectory = MathfieldElement.soundsDirectory = null
+  const root = createRoot(document.querySelector('#root'))
+  const status = document.querySelector('output')
+  const find = selector => document.querySelector(selector)
+  const wait = (ms = 120) => new Promise(resolve => setTimeout(resolve, ms))
+  const results = []
+  function check(condition, label) {
+    if (!condition) throw Error(label + ' · 焦点 ' + document.activeElement.tagName)
+    results.push(label)
+  }
+  const field = () => find('.paper math-field')
+  const focused = () => field() && field() === document.activeElement
+  const click = async selector => {
+    const button = find(selector)
+    if (!button) throw Error('找不到 ' + selector)
+    // Both the dock and the symbol menu suppress pointer focus to keep the
+    // editor's current selection intact.
+    if (!button.closest('.insert-menu, .math-dock, .symbol-menu') && !button.matches('.text-trigger')) button.focus()
+    button.click()
+    await wait()
+  }
+  const create = async () => {
+    if (!find('.new-draft-button')) await click('[aria-label="展开草稿列表"]')
+    await click('.new-draft-button')
+    check(focused(), '新建后聚焦')
+  }
+  const empty = () => !field() && find('.document-meta').textContent.includes('0 条公式') &&
+    !find('.source-panel textarea')?.value
+  try {
+    root.render(React.createElement(React.StrictMode, null, React.createElement(App)))
+    for (let i=0; i<20 && !field(); i++) await wait()
+    await wait()
+    check(focused(), '初次加载聚焦')
+    check(!find('.math-equation-numbers')?.textContent.trim(), '默认不编号')
+    await click('.text-trigger')
+    check(empty() && document.activeElement.matches('.document-editor'), '文字按钮移除空框')
+    await click('.insert-menu > button')
+    await click('.insert-menu .dropdown-menu button')
+    check(focused() && find('.math-node-inline'), '插入行内自动聚焦')
+    await create()
+    await click('[aria-label="插入分数"]')
+    check(focused() && field().value.includes('\\frac') && find('.document-meta').textContent.includes('1 条公式'), '分式插入初始框')
+    await create()
+    await click('.view-switch button:last-child')
+    check(empty(), '阅读空草稿没有编号或源码')
+    await create()
+    await click('.chapter-trigger')
+    await click('.chapter-insert button')
+    check(!field() && find('.document-editor h2') && find('.document-meta').textContent.includes('0 条公式') &&
+      !find('.source-panel textarea')?.value.includes('\\begin{align}'), '空稿先插章不留空公式')
+    await create()
+    if (!find('.source-panel')) await click('.source-toggle')
+    const source = find('.source-panel textarea')
+    source.focus()
+    const value = '\\Lambda^\\mu{}_\\nu{}_\\sigma'
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(source, value)
+    source.dispatchEvent(new Event('input', { bubbles: true }))
+    await wait()
+    check(document.activeElement === source && field().value.includes('\\sigma'), '源码输入不抢焦点')
+    await click('.source-tabs button:last-child')
+    check(find('.source-panel textarea').value.includes(value), '混合指标保留源码')
+    await create()
+    if (!find('.source-panel')) await click('.source-toggle')
+    find('.source-panel textarea').focus()
+    await click('.text-trigger')
+    check(empty() && document.activeElement.matches('.document-editor'), '从空源码框回到文字')
+    await create()
+    const before = field().value
+    const cells = Array.from(document.querySelectorAll('.dock-cell'))
+    check(cells.length === DOCK_GROUPS.reduce((n, group) => n + group.items.length, 0), '全部快捷符号就绪')
+    const context = async button => {
+      button.dispatchEvent(new MouseEvent('contextmenu', { button: 2, bubbles: true, cancelable: true, clientX: 25, clientY: innerHeight - 8 }))
+      await wait()
+    }
+    for (const code of ['\\Phi', '\\varphi', '\\phi']) {
+      await context(cells.find(cell => cell.getAttribute('aria-description') === code))
+      check(find('.symbol-menu code').textContent === code && field().value === before, code + ' 右键只查看命令')
+    }
+    await click('.symbol-menu button')
+    check(find('.symbol-shortcut-dialog select')?.value === 'greek-phi', '预选正确的快捷键模板')
+    await click('[aria-label="关闭快捷键设置"]')
+    let copied
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { copied = text } } })
+    await context(find('.dock-cell[aria-label="插入分数"]'))
+    await click('.symbol-menu button:last-child')
+    check(copied === '\\frac{}{}' && field().value === before, '复制分式 TeX 时保留参数位置且不改动公式')
+    await click('.dock-actions [aria-label="全览"]')
+    check(find('.dock-expanded') && cells.every(cell => cell.offsetWidth > 0), '展开全部符号')
+    await click('.dock-actions [aria-label="全览"]')
+    await click('.dock-tabs [aria-label="矩阵与分段"]')
+    const custom = name => find(`.dock-cell[aria-label="插入${name}"]`)
+    const dimension = async (label, value) => {
+      const input = find(`.matrix-picker [aria-label="${label}"]`)
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, String(value))
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      await wait()
+    }
+    await context(custom('方括号自定义矩阵'))
+    await click('.symbol-menu button:last-child')
+    await click('.matrix-grid [aria-label="2 行 3 列"]')
+    check(copied === '\\begin{bmatrix}{}&{}&{}\\\\{}&{}&{}\\end{bmatrix}' && field().value === before, '右键按所选行列复制空矩阵')
+    field().focus()
+    await click('.dock-cell[aria-label="插入自定义列向量"]')
+    check(find('.matrix-picker [aria-label="列数"]').disabled && document.activeElement.getAttribute('aria-label') === '行数', '列向量固定一列')
+    await click('.matrix-picker [aria-label="关闭尺寸选择"]')
+    check(focused() && field().value === before, '取消后保留原光标和空公式')
+    await click('.dock-cell[aria-label="插入方括号自定义矩阵"]')
+    await click('.matrix-grid [aria-label="3 行 5 列"]')
+    check(focused() && field().value.includes('bmatrix') && field().value.split('\\placeholder').length === 16 &&
+      !field().value.includes('dots'), '3×5 矩阵插入十五个空位')
+    await create()
+    await click('.dock-cell[aria-label="插入自定义行向量"]')
+    check(find('.matrix-picker [aria-label="行数"]').disabled && document.activeElement.getAttribute('aria-label') === '列数', '行向量固定一行')
+    await dimension('列数', 0)
+    check(find('.matrix-picker button[type=submit]').disabled, '拒绝无效尺寸')
+    await dimension('列数', 12)
+    await click('.matrix-picker button[type=submit]')
+    check(focused() && field().value.includes('array') && field().value.split('\\placeholder').length === 13 &&
+      !field().value.includes('\\\\'), '手动输入十二列不折行')
+    await create()
+    const format = command => click(`.formula-tools [data-command="${command}"]`)
+    const setBody = async text => {
+      const input = find('.source-panel textarea')
+      input.focus()
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, text)
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+      await wait()
+      field().focus()
+      await wait()
+    }
+    // getElementInfo caches bounds across CSS-only changes. Measure the live
+    // outer lines, excluding the spare alignment cell.
+    const line = i => field().shadowRoot.querySelectorAll('.ML__align_environment > .col-align-r > .ML__vlist-t > .ML__vlist-r > .ML__vlist > span > span:last-child')[i].getBoundingClientRect()
+    const midpoint = rect => (rect.left + rect.right) / 2
+    const rect = () => field().getBoundingClientRect()
+    await setBody('abcdef=1\\\\y=2')
+    check(line(0).left - rect().left < 22 && Math.abs(line(0).left - line(1).left) < 3, '长短行均默认靠左')
+    await format('align-center')
+    check([0,1].every(i => Math.abs(midpoint(line(i)) - midpoint(rect())) < 12), '长短行均居中')
+    await format('align-right')
+    check(Math.abs(line(0).right - line(1).right) < 4 && rect().right - line(0).right < 25, '长短行均靠右')
+    await format('align-equals')
+    check((find('.source-panel textarea').value.match(/&\s*=/g) ?? []).length === 2, '等号对齐产生两个外层标记')
+    await format('align-left')
+    check(!find('.source-panel textarea').value.includes('&='), '取消等号对齐')
+    await create()
+    field().insert('x', { format: 'latex' })
+    field().dispatchEvent(new Event('input', { bubbles: true }))
+    await wait()
+    field().selection = { ranges: [[0, 1]] }
+    await format('bold')
+    check(/bold|mathbf/.test(field().value), '选区加粗 ' + field().value)
+    await click('.formula-tools [data-menu="color"]')
+    await format('color:red')
+    check(field().value.includes('red'), '选区标红 ' + field().value)
+    await format('clearFormat')
+    check(field().value.includes('x') && !/red|bold|mathbf/.test(field().value), '清除格式保留内容 ' + field().value)
+    await format('clear')
+    check(!field().value.includes('x'), '清空当前公式')
+    await format('undo')
+    check(field().value.includes('x'), '撤销清空公式 ' + field().value)
+    for (const [label, marker] of [['上标', '^'], ['下标', '_']]) {
+      await create()
+      await click(`.dock-cell[aria-label="插入${label}"]`)
+      const math = field()
+      check(math.value.includes(marker) && !math.value.includes('x') &&
+        math.value.split('\\placeholder').length === 3, label + ' 的底数、指标都是空位 ' + math.value)
+      math.insert('z', { insertionMode: 'replaceSelection' })
+      math.executeCommand('moveToNextPlaceholder')
+      math.insert('3', { insertionMode: 'replaceSelection' })
+      await wait()
+      check(!math.value.includes('placeholder') && math.value.indexOf('z') < math.value.indexOf(marker)
+        && math.value.includes('3'), '先填底数再填' + label + ' ' + math.value)
+    }
+    await create()
+    await click('.dock-cell[aria-label="插入求和 · 仅下限"]')
+    check(field().value.includes('\\sum') && field().value.includes('_') && !field().value.includes('^')
+      && field().value.split('\\placeholder').length === 2, '求和仅一个下限 ' + field().value)
+    const sameField = field(), formula = sameField.value
+    for (const [language, title] of [['en','Matrix calculator'], ['de','Matrixrechner'], ['zh','矩阵计算器']]) {
+      setLanguage(language, false)
+      await wait()
+      check(find('.calculator-toggle').title === title && find('.language-switcher select').value === language &&
+        field() === sameField && field().value === formula, '切换 ' + language + ' 保留公式')
+    }
+    await create()
+    await click('.calculator-toggle')
+    const operand = name => find(`[data-matrix="${name}"] math-field`)
+    const product = () => find('.calculator-result math-field')?.value
+    const fillMatrix = async (name, body) => {
+      const math = operand(name)
+      math.value = '\\begin{bmatrix}' + body + '\\end{bmatrix}'
+      math.dispatchEvent(new Event('input',{bubbles:true}))
+      await wait()
+    }
+    check(!product() && find('.calculator-insert').disabled, '待填写时不显示计算结果')
+    await fillMatrix('A', '1&i\\\\2&-i')
+    await fillMatrix('B', '1&2\\\\i&3')
+    const expectedProduct = JSON.stringify([['0','2+3i'],['3','4-3i']])
+    check(JSON.stringify(parseMatrix(product() || '')) === expectedProduct, '复矩阵乘法 ' + product())
+    await click('.calculator-copy')
+    check(JSON.stringify(parseMatrix(copied)) === expectedProduct, '乘积可复制')
+    await fillMatrix('B', '1&2')
+    check(!product() && find('.calculator-error').textContent.includes('列数'), '维度不匹配不显示旧结果')
+    await fillMatrix('B', '1&x\\\\i&3')
+    check(find('.calculator-error')?.textContent.includes('B[1, 2]'), '符号值指出所在单元格')
+    await fillMatrix('B', '1&2\\\\i&3')
+    await click('.calculator-insert')
+    check(field().value.includes('4-3i') && !find('.matrix-calculator'), '乘积插入到正文 ' + field().value)
+    await click('.calculator-toggle')
+    check(operand('A').value.includes('4-3i'), '从当前公式载入矩阵')
+    await click('.calculator-toolbar button')
+    check(JSON.stringify(parseMatrix(product())) === JSON.stringify([['i','0'],['0','-i']]), '泡利矩阵示例')
+    await click('.calculator-operation button')
+    check(JSON.stringify(parseMatrix(product())) === JSON.stringify([['-i','0'],['0','i']]), '交换矩阵改变乘法顺序')
+    await click('.calculator-equation')
+    check(field().value.includes('\\times') && field().value.includes('='), '插入完整算式')
+    status.textContent = results.length + ' 项工作区交互测试通过'
+  } catch (error) {
+    status.textContent = results.length + ' 项通过，失败于 ' + error.message
+  }
+</script>
+</html>

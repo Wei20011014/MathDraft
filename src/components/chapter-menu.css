@@ -1,0 +1,58 @@
+.writing-workspace { container-type: inline-size; }
+.editor-toolbar { position: relative; z-index: 8; }
+.chapter-menu { flex-shrink: 0; font-size: 12px; }
+.chapter-trigger, .chapter-insert button {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  white-space: nowrap; border-radius: 5px; padding: 0 7px; height: 30px; color: #60796c;
+}
+.chapter-trigger:hover, .chapter-trigger[aria-expanded=true],
+.chapter-options button:hover:not(:disabled), .chapter-convert button[aria-pressed=true] {
+  color: var(--green); background: var(--green-soft);
+}
+.chapter-options {
+  position: absolute; top: calc(100% - 3px); left: clamp(12px, 100% - 340px, 160px);
+  width: min(324px, 100% - 24px); max-height: calc(100dvh - 135px);
+  background: white; border-radius: 11px; border: 1px solid #dfe7df;
+  box-shadow: 0 12px 38px #1835271a, 0 3px 8px #1835270a;
+  padding: 14px; overflow-y: auto; overscroll-behavior: contain;
+}
+.chapter-insert, .chapter-modes, .chapter-convert { display: flex; align-items: center; gap: 6px; }
+.chapter-insert button, .chapter-modes button {
+  flex: 1; border-radius: 6px; border: 1px solid #e1e9e3; height: 34px;
+}
+.chapter-insert button { color: var(--green-dark); }
+.chapter-convert { margin: 10px 0 0; }
+.chapter-convert > span { flex: 1; color: #77887c; }
+.chapter-convert button { padding: 5px 8px; border-radius: 5px; }
+.chapter-label { font-weight: 600; display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+.chapter-label:not(:first-child) { margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--line); }
+.chapter-label small, .chapter-options p { font-weight: 400; color: #78887e; font-size: 11px; }
+.chapter-options p { margin: 0 0 2px; }
+.chapter-modes button { position: relative; height: 52px; color: #596960; }
+.chapter-modes span { display: block; font: 13px Georgia, serif; margin-top: 3px; }
+.chapter-modes button[aria-pressed=true] { border-color: #93b4a1; color: var(--green); background: #f0f7f1; }
+.chapter-modes svg { position: absolute; right: 6px; top: 6px; }
+.chapter-links { max-height: min(35dvh, 286px); overflow-y: auto; }
+.chapter-links button {
+  display: flex; align-items: baseline; width: 100%; gap: 9px; text-align: left;
+  padding: 7px 8px; border-radius: 4px; color: #365341; font-weight: 600;
+}
+.chapter-links [data-level="3"] { padding-left: 21px; font-weight: 400; color: #637368; }
+.chapter-links span:first-child { font: 12px var(--code); color: #6d8b7b; }
+.chapter-links span:last-child { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+@container (max-width: 590px) {
+  .chapter-trigger svg:last-child { display: none; }
+  .editor-toolbar .toolbar-button { padding-inline: 6px; }
+}
+@container (max-width: 435px) {
+  .editor-toolbar .view-switch svg { display: none; }
+  .editor-toolbar .icon-button { width: 26px; }
+  .editor-toolbar .chapter-trigger { padding-inline: 5px; }
+  .editor-toolbar .toolbar-divider { margin-inline: 2px; }
+  .editor-toolbar .toolbar-button { padding-inline: 5px; }
+}
+@container (max-width: 355px) {
+  .chapter-trigger svg, .editor-toolbar .toolbar-divider { display: none; }
+  .editor-toolbar .view-switch button { padding-inline: 4px; }
+  .chapter-convert button { padding-inline: 5px; }
+}

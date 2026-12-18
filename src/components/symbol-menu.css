@@ -1,0 +1,44 @@
+.symbol-menu {
+  position: fixed;
+  z-index: 1250;
+  width: max-content;
+  min-width: min(215px, calc(100vw - 12px));
+  max-width: min(430px, calc(100vw - 12px));
+  padding: 4px;
+  border: 1px solid #d5ded8;
+  border-radius: 8px;
+  box-shadow: 0 7px 24px #172f2224, 0 1px 5px #172f220e;
+  background: #fcfdfc;
+  color: #2f4037;
+  font-size: 13px;
+  user-select: none;
+}
+.symbol-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 9px;
+  min-height: 32px;
+  width: 100%;
+  line-height: 1.4;
+  white-space: nowrap;
+  border-radius: 5px;
+  text-align: left;
+}
+.symbol-menu button:hover, .symbol-menu button:focus-visible {
+  color: #1d5a41;
+  background: #e6f1ea;
+  outline-offset: -2px;
+}
+.symbol-menu svg { width: 15px; color: #698275; }
+.symbol-menu kbd, .symbol-menu code {
+  font: 12px/1.5 var(--code);
+  color: #527060;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.symbol-menu kbd { margin-left: auto; padding-left: 10px; }
+.symbol-menu code { margin-left: 5px; }
+.symbol-shortcut-dialog { margin: auto; max-width: calc(100vw - 24px); overscroll-behavior: contain; }
+.symbol-shortcut-dialog::backdrop { background: #18382552; }

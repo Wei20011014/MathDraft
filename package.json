@@ -1,0 +1,45 @@
+{
+  "name": "mathdraft-prototype",
+  "version": "0.14.0",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "description": "A visual math notebook for LaTeX, physics notation and matrix calculations",
+  "author": "Wei20011014",
+  "repository": "github:Wei20011014/MathDraft",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "tsc -b && vite build && node scripts/portable.mjs && node scripts/check-portable.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "test": "node --experimental-strip-types --test src/lib/*.test.ts local-account/*.test.mjs desktop/*.test.cjs",
+    "account": "node local-account/start.mjs",
+    "build:account": "pnpm build && node scripts/package-account.mjs",
+    "desktop:win": "pnpm build && node scripts/desktop.mjs win",
+    "desktop:mac": "pnpm build && node scripts/desktop.mjs mac",
+    "assets": "node scripts/copy-assets.mjs"
+  },
+  "dependencies": {
+    "@noble/ciphers": "2.5.0",
+    "@tiptap/core": "^3.0.0",
+    "@tiptap/extension-placeholder": "^3.0.0",
+    "@tiptap/pm": "^3.0.0",
+    "@tiptap/react": "^3.0.0",
+    "@tiptap/starter-kit": "^3.0.0",
+    "fflate": "^0.8.4",
+    "lucide-react": "^0.468.0",
+    "mathlive": "^0.111.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.0.0"
+  }
+}

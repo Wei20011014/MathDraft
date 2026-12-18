@@ -1,0 +1,126 @@
+/* MathLive injects its ID-based styles after mount. The slash-only chooser
+   and the enhanced MathLive popover share one layout. */
+math-field.md-browsing-commands {
+  /* The prefilled suffix becomes misleading after navigating the list. */
+  --neutral-500: transparent;
+}
+
+.md-candidates:is(#mathlive-suggestion-popover, div) {
+  position: fixed;
+  z-index: 1200;
+  top: var(--md-candidate-y) !important;
+  left: var(--md-candidate-x) !important;
+  visibility: hidden;
+  display: flex;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(828px, var(--md-candidate-width, calc(100vw - 16px)));
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 4px;
+  border: 1px solid #d5e0dc;
+  border-radius: 12px;
+  box-shadow: 0 5px 22px #163c341c, 0 1px 5px #163c340d;
+  background: #fff;
+  color: #233834;
+  text-align: center;
+  user-select: none;
+}
+
+.md-candidates:is(#mathlive-suggestion-popover, div)::after,
+.md-candidates .ML__popover__keybinding {
+  display: none;
+}
+
+.md-candidates:is(#mathlive-suggestion-popover, div) ul {
+  position: relative;
+  min-width: 0;
+  max-height: none;
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: stretch;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.md-candidates:is(#mathlive-suggestion-popover, div) li {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-flow: column nowrap;
+  justify-content: flex-start;
+  align-items: center;
+  width: max-content;
+  min-width: 78px;
+  height: 66px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 4px 7px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.md-candidates li[data-digit]::before {
+  content: attr(data-digit);
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  font: 500 10px/15px system-ui, sans-serif;
+  color: #758781;
+}
+
+.md-candidates .ML__popover__latex {
+  padding-left: 13px;
+  font: 11px/17px ui-monospace, Menlo, Consolas, monospace;
+  color: #5a706a;
+  white-space: nowrap;
+}
+
+.md-candidates .ML__popover__command {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  font: 23px/1 KaTeX_Main, "Times New Roman", serif;
+}
+
+.md-candidates .ML__popover__command:has(.ML__frac) {
+  font-size: 18px;
+}
+
+.md-candidates:is(#mathlive-suggestion-popover, div) li:hover {
+  background: #f1f6f4;
+}
+
+.md-candidates:is(#mathlive-suggestion-popover, div) li.ML__popover__current {
+  color: #075e50;
+  background: #e2f2ed;
+}
+
+.md-candidates li.ML__popover__current::before,
+.md-candidates li.ML__popover__current .ML__popover__latex {
+  color: inherit;
+}
+
+.md-candidates > button {
+  display: none;
+  flex: 0 0 24px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  font: 22px/46px system-ui, sans-serif;
+  background: transparent;
+  color: #405f56;
+  cursor: pointer;
+}
+
+.md-candidates.has-pages > button { display: block; }
+.md-candidates > button:enabled:hover { background: #f1f6f4; }
+.md-candidates > button:disabled { opacity: .3; cursor: default; }

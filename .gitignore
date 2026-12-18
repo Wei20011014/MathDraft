@@ -1,0 +1,16 @@
+node_modules/
+dist/
+release/
+.cache/
+public/fonts/
+*.log
+*.tsbuildinfo
+.DS_Store
+output/
+tmp/
+.env*
+.mathdraft-local/
+account.json
+*.pfx
+*.p12
+*.pem
